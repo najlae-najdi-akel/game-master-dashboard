@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Game Master - La Casa De Papel</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    
+    body { 
+      background: #000000; 
+      color: white; 
+      padding: 5px;
+      overflow-y: auto;
+    }
+    
+    h1 { 
+      text-align: center; 
+      margin-bottom: 8px;
+      color: #C8102E; 
+      text-shadow: 0 0 10px #C8102E;
+      font-size: 1.2rem;
+    }
+    
+    /* MODIFICATION ICI : Passage de Grid à Flex pour éviter les trous */
+    .dashboard { 
+      display: flex; 
+      flex-direction: row;
+      gap: 15px;
+      max-width: 1600px;
+      margin: 0 auto;
+      align-items: flex-start;
+    }
+
+    /* Colonnes indépendantes */
+    .col-left, .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .section { 
+      background: #1a1a1a; 
+      padding: 12px 12px 8px 12px;
+      border-radius: 10px; 
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      border: 2px solid #333;
+      height: fit-content; /* Important pour coller les sections */
+    }
+
+    .section h2 { 
+      margin-bottom: 10px;
+      color: #C8102E;
+      font-size: 1rem;
+      border-bottom: 2px solid #C8102E;
+      padding-bottom: 6px;
+    }
+    
+    /* APERÇU LIVE */
+    .preview-frame {
+      width: 100%;
+      height: 280px;
+      background: #000;
+      border: 2px solid #C8102E;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+    .preview-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      pointer-events: none;
+      transform: scale(0.4);
+      transform-origin: top left;
+      width: 250%;
+      height: 250%;
+    }
+
+    .sounds-section #soundList {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .reset-section {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2a0a0a 100%);
+    }
+
+    .btn { 
+      background: #C8102E; 
+      color: white; 
+      border: none; 
+      padding: 6px 10px;
+      margin: 5px 0; /* Ajusté pour le flex */
+      border-radius: 6px; 
+      cursor: pointer; 
+      font-weight: bold;
+      font-size: 0.8rem;
+      transition: all 0.3s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      width: 100%;
+    }
+
+    .btn:hover { 
+      background: #a00a24;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary { background: #00b4ff; }
+    .btn-danger { background: #ff2a2a; color: white; }
+    
+/* Remplacez le CSS existant pour les boutons du timer */
+
+.timer-display { 
+  font-size: 1rem;
+  text-align: center; 
+  margin: 10px 0;
+  font-family: 'Courier New', monospace; 
+  color: #C8102E;
+  text-shadow: 0 0 10px #C8102E;
+  padding: 10px;
+  background: #0a0a0a;
+  border-radius: 8px;
+  border: 2px solid #C8102E;
+}
+
+/* Conteneur flexible pour tous les boutons */
+.timer-buttons-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+/* Style pour le bouton victoire (même taille que les autres) */
+.btn-victory {
+  background: linear-gradient(135deg, #6ff2b1 0%, #4dd99a 100%);
+  color: #000;
+}
+
+/* Réduire la taille des boutons */
+.timer-buttons-container .btn {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  margin: 0;
+}
+    
+    .item { 
+      background: #2a2a2a; 
+      padding: 6px;
+      margin: 6px 0;
+      border-radius: 6px; 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center;
+      font-size: 0.8rem;
+      border-left: 3px solid #C8102E;
+    }
+
+    .counter { 
+      font-weight: bold; 
+      margin: 2px 0; 
+      color: #C8102E; 
+      font-size: 1.1rem;
+      background: #0a0a0a;
+      padding: 10px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    
+.hint-category h3 { 
+  color: #00b4ff; 
+  margin: 4px; 
+  cursor: pointer;
+  font-size: 1.0rem;
+  padding: 6px;
+  background: #0a0a0a;
+  border-radius: 6px;
+}
+    
+    .connection-status { 
+      display: inline-block; 
+      width: 8px; height: 8px; 
+      border-radius: 50%; 
+      background: #6ff2b1; 
+      margin-left: 10px; 
+      animation: pulse 2s infinite; 
+    }
+    
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    
+    input, select { 
+      padding: 10px; margin: 8px 0; width: 100%; 
+      border-radius: 6px; border: 2px solid #444; 
+      background: #2a2a2a; color: white;
+    }
+
+    .info-box {
+      background: linear-gradient(135deg, #14142a 0%, #1a1a2e 100%);
+      padding: 4px; border-radius: 8px; margin-bottom: 4px;
+      border-left: 4px solid #6ff2b1;
+    }
+
+    .reset-btn {
+      width: 100%; background: linear-gradient(135deg, #ff2a2a 0%, #cc0000 100%);
+      color: white; padding: 10px; border-radius: 10px; font-weight: bold;
+      font-size: 1rem; cursor: pointer; border: none;
+      text-transform: uppercase; letter-spacing: 2px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #C8102E; border-radius: 10px; }
+
+/* POPUP MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-content {
+  background: #1a1a1a;
+  border: 3px solid #C8102E;
+  border-radius: 15px;
+  padding: 8px;
+  max-width: 1500px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 0 30px rgba(200, 16, 46, 0.8);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #C8102E;
+}
+
+.modal-header h3 {
+  color: #C8102E;
+  font-size: 1.0rem;
+  margin: 0;
+}
+
+.modal-close {
+  background: #ff2a2a;
+  color: white;
+  border: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.6rem;
+  line-height: 1;
+}
+
+.modal-hint-item {
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 30px 1fr auto auto; /* ⚡ Ajout d'une colonne pour la poubelle */
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid #333;
+  background: transparent;
+  font-size: 0.9rem;
+  line-height: 1.1;
+  min-height: 20px;
+}
+
+.modal-hint-item:last-child {
+  border-bottom: none;
+}
+
+.modal-hint-number {
+  color: #C8102E;
+  font-weight: bold;
+  font-size: 0.8rem;
+}
+
+.modal-hint-sent {
+  color: #6ff2b1;
+  font-weight: bold;
+  font-size: 0.85rem;
+  margin-left: 10px;
+}
+
+.modal-hint-item .btn {
+  background: transparent;
+  color: #C8102E;
+  border: none;
+  padding: 0;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.modal-hint-item .btn:hover {
+  color: #ff2a2a;
+  background: transparent;
+}
+
+.modal-hint-item .btn:disabled {
+  color: #666;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.temp-hint-input-container {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+  align-items: stretch;
+}
+
+.temp-hint-input {
+  width: calc(100% - 110px);
+  padding: 8px;
+  border-radius: 6px;
+  border: 2px solid #00b4ff;
+  background: #2a2a2a;
+  color: white;
+  font-size: 1rem;
+}
+
+.temp-hint-send-btn {
+  background: #00b4ff;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 1rem;
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.temp-hint-send-btn:hover {
+  background: #0095d9;
+}
+
+.temp-hint-send-btn:hover {
+  background: #0095d9;
+}
+  </style>
+</head>
+<body>
+
+  <h1>🎮 Game Master - La Casa De Papel <span class="connection-status" id="connectionStatus"></span></h1>
+
+<div class="dashboard">
+  
+  <div class="col-left">
+    <div class="section">
+      <h2>👁️ Aperçu Live Écran Joueurs</h2>
+      <div class="preview-frame">
+        <iframe id="livePreview" src="player-lacasa.html?preview=true"></iframe>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>💡 Indices</h2>
+<div class="info-box" style="padding: 6px ; font-size: 0.8rem; margin-bottom: 0;">
+  <p><strong>Langue :</strong> <span id="hintsLangDisplay">Français</span></p>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; margin: 0;">
+  <div class="counter" style="flex: 1; font-size: 0.9rem; padding: 4px;">
+    <span id="hintCounter">0</span> indices envoyés
+  </div>
+  <button class="btn" onclick="hintControl.removeAllFromScreen()" style="display:none; width: auto; padding: 6px 10px; font-size: 0.8rem; background: #ff2a2a;" id="globalRemoveBtn">
+    🗑️ Supprimer
+  </button>
+</div>
+      
+      <div class="hint-category">
+        <h3 onclick="hintControl.openModal('facile')">🟢 Facile ▶</h3>
+      </div>
+      
+      <div class="hint-category">
+        <h3 onclick="hintControl.openModal('difficile')">🔴 Difficile ▶</h3>
+      </div>
+      
+<button class="btn" onclick="hintControl.addCustom()" style="padding: 6px 10px; font-size: 0.85rem; margin-top: 4px;">➕ Ajouter indice</button>
+      
+<h3 style="color: #00b4ff; margin-top: 0; margin-bottom: 4px; font-size: 0.95rem;">⚡ Indices Temporaires</h3>
+<div class="temp-hint-input-container">
+  <input type="text" id="tempHintInput" class="temp-hint-input" placeholder="Écris ton indice ici...">
+  <button class="btn temp-hint-send-btn" onclick="tempHintControl.add()" style="padding: 6px 10px; font-size: 0.8rem; width: 100px;">Envoyer</button>
+</div>
+      <div id="tempHintsList"></div>
+    </div>
+  </div>
+
+<!-- POPUP MODAL -->
+<div class="modal-overlay" id="hintsModal" onclick="hintControl.closeModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modalTitle">Indices</h3>
+      <button class="modal-close" onclick="hintControl.closeModal()">✕</button>
+    </div>
+    <div id="modalHintsList"></div>
+  </div>
+</div>
+ 
+    <div class="col-right">
+        <div class="section controls-section">
+          <h2>🎬 Démarrage & Timer</h2>
+          <div class="info-box" style="padding: 6px ; font-size: 0.8rem; margin-bottom: 0;">
+            <p><strong>Langue :</strong> <span id="selectedLang" >Français</span></p>
+          </div>
+          <button class="btn" id="startGameBtn" onclick="gameControl.startGame()" style="padding: 6px 10px; font-size: 0.8rem; background: linear-gradient(135deg, #C8102E 0%, #a00a24 100%);">
+            ▶️ DÉMARRER LE JEU
+          </button>
+          <p id="startStatus" style="margin-bottom: 10px; color: #999; font-size: 0.8rem; text-align: center; font-style: italic;">
+            Clique pour lancer la partie
+          </p>
+          <hr style="border: 1px solid #333; margin: 10px 0;">
+          <div>
+            <label style="font-size: 0.8rem; color: #ccc;">Durée (minutes):</label>
+            <input type="number" id="timerInput" value="60" min="1" max="180" onchange="timerControl.setDuration(this.value)">
+       <div class="timer-display" id="gmTimer">60:00</div>
+
+<!-- ⚡ NOUVEAU : Wrapper pour les boutons -->
+<div class="timer-buttons-container">
+  <button class="btn" onclick="timerControl.pause()">⏸️ Pause</button>
+  <button class="btn" onclick="timerControl.start()">▶️ Reprendre</button>
+  <button class="btn" onclick="timerControl.addMinutes(5)">+5 min</button>
+  <button class="btn" onclick="timerControl.addMinutes(-5)">-5 min</button>
+  <button class="btn btn-victory btn-victory" onclick="timerControl.finish(true)">🏆 VICTOIRE</button>
+</div>
+
+        <div class="section sounds-section">
+          <h2>🔊 Sons</h2>
+          <div id="soundList"></div>
+          <button class="btn" onclick="soundControl.add()">➕ Ajouter un son</button>
+          <input type="file" id="soundInput" accept="audio/*" style="display:none" onchange="soundControl.handleFile(event)">
+        </div>
+
+        <div class="section reset-section">
+          <h2>🔄 Réinitialisation</h2>
+          <button class="reset-btn" onclick="systemControl.reset()">RESET SALLE</button>
+        </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
+
+  <script>
+
+  // ===== ÉTAT =====
+const state = { 
+  timer: 3600, 
+  isRunning: false, 
+  interval: null,
+  selectedLang: 'fr', // ⚡ Langue par défaut
+  gameStarted: false  // ⚡ Jeu démarré ou non
+};
+const messageChannel = new BroadcastChannel('phobia-game');
+
+// ⚡ CHARGER LA LANGUE DEPUIS INDEX.HTML
+function loadLanguage() {
+  const lang = localStorage.getItem('phobia_game_language') || 'fr';
+  state.selectedLang = lang;
+  
+  const langNames = {
+    'fr': 'Français',
+    'en': 'English',
+    'ar': 'العربية',
+    'es': 'Español'
+  };
+  
+  const displayName = langNames[lang] || 'Français';
+  
+  // Afficher dans section Démarrage
+  document.getElementById('selectedLang').textContent = displayName;
+  
+  // Afficher dans section Indices
+  document.getElementById('hintsLangDisplay').textContent = displayName;
+  
+  console.log('🌐 Langue chargée:', lang);
+}
+    function sendToPlayer(data) {
+      messageChannel.postMessage(data);
+      localStorage.setItem('phobia_cmd', JSON.stringify({ ...data, timestamp: Date.now() }));
+      return true;
+    }
+    
+    function formatTime(s) {
+      const m = Math.floor(s / 60).toString().padStart(2, '0');
+      const sec = (s % 60).toString().padStart(2, '0');
+      return m + ':' + sec;
+    }
+  
+// ===== CONTRÔLE DÉMARRAGE =====
+const gameControl = {
+  videoEnded: false,
+  
+startGame() {
+  if (state.gameStarted) {
+    alert('⚠️ Le jeu a déjà démarré !');
+    return;
+  }
+  
+  // ⚡ PAUSE LA MUSIQUE AVANT LA VIDÉO
+  localStorage.setItem('phobia_music_command', JSON.stringify({
+    action: 'pause',
+    timestamp: Date.now()
+  }));
+  
+  sendToPlayer({ 
+    type: 'start-game', 
+    lang: state.selectedLang 
+  });
+  
+  state.gameStarted = true;
+  
+  document.getElementById('startGameBtn').disabled = true;
+  document.getElementById('startGameBtn').style.opacity = '0.5';
+  document.getElementById('startGameBtn').style.cursor = 'not-allowed';
+  document.getElementById('startStatus').innerHTML = '✅ <strong style="color: #6ff2b1;">Vidéo en cours...</strong>';
+  
+  console.log('🎬 Vidéo d\'intro lancée');
+}
+};
+
+// ⚡ ÉCOUTER LA FIN DE VIDÉO
+messageChannel.addEventListener('message', function(event) {
+  if (event.data && event.data.type === 'video-ended') {
+    console.log('📨 Vidéo terminée - Démarrage du timer');
+    
+    document.getElementById('startStatus').innerHTML = '✅ <strong style="color: #6ff2b1;">Timer démarré !</strong>';
+    
+    // ⚡ DÉMARRER LE TIMER AUTOMATIQUEMENT
+    setTimeout(() => {
+      timerControl.start();
+    }, 500);
+  }
+});
+
+  // ===== TIMER =====
+  const timerControl = {
+  warningSoundInterval: null,
+  
+  start() {
+    if (state.isRunning) return;
+    state.isRunning = true;
+    sendToPlayer({ type: 'timer-start', seconds: state.timer });
+    
+    state.interval = setInterval(() => {
+      state.timer--;
+      document.getElementById('gmTimer').textContent = formatTime(state.timer);
+      sendToPlayer({ type: 'timer-update', seconds: state.timer });
+      
+      // ⚡ SON WARNING À 2 MINUTES
+      if (state.timer === 120) {
+        console.log('⚠️ WARNING - 2 minutes restantes');
+        this.startWarningSound();
+        sendToPlayer({ type: 'warning-start' });
+      }
+      
+      // ⚡ GAME OVER AUTOMATIQUE À 0
+      if (state.timer === 0) {
+        this.finish(false);
+      }
+      
+
+    }, 1000);
+    
+    console.log('▶️ Timer démarré');
+  },
+  
+  pause() {
+    clearInterval(state.interval);
+    state.isRunning = false;
+    sendToPlayer({ type: 'timer-pause' });
+    console.log('⏸️ Pause');
+  },
+  
+  addMinutes(m) {
+    state.timer = Math.max(0, state.timer + m * 60);
+    document.getElementById('gmTimer').textContent = formatTime(state.timer);
+    sendToPlayer({ type: 'timer-update', seconds: state.timer });
+  },
+  
+  finish(isVictory) {
+    this.pause();
+    this.stopWarningSound(); // ⚡ ARRÊTER LE SON WARNING
+    sendToPlayer({ 
+    type: isVictory ? 'victory' : 'gameover', 
+    time: state.timer,
+    hintsCount: hintControl.usedHints.length  // 👈 Ajout crucial
+  });
+    console.log(isVictory ? '🏆 Victoire' : '💀 Game Over');
+  },
+
+setDuration(minutes) {
+  if (state.isRunning) {
+    alert('⚠️ Impossible de modifier pendant que le timer tourne');
+    return;
+  }
+  const mins = parseInt(minutes) || 60;
+  state.timer = mins * 60;
+  document.getElementById('gmTimer').textContent = formatTime(state.timer);
+  console.log('⏱️ Timer défini à', mins, 'minutes');
+},
+  
+  // ⚡ NOUVEAU : Démarrer le son warning en boucle
+startWarningSound() {
+  if (this.warningSoundInterval) return;
+  
+  // ✅ PAS DE SON ICI - juste envoyer la commande
+  this.warningSoundInterval = setInterval(() => {
+    // Rien - le son est géré côté player uniquement
+  }, 2000);
+  
+  console.log('🔊 Son warning envoyé aux joueurs');
+},
+
+stopWarningSound() {
+  if (this.warningSoundInterval) {
+    clearInterval(this.warningSoundInterval);
+    this.warningSoundInterval = null;
+    sendToPlayer({ type: 'warning-stop' });
+    console.log('🔇 Son warning arrêté');
+  }
+},
+
+
+};
+    
+// ===== INDICES =====
+const hintControl = {
+  currentLang: 'fr',
+  usedHints: [],
+  activeHints: [],
+  hints: [
+  // ⚡ FACILE (avec numérotation)
+  { id: 'h1', level: 'facile', number: 1, fr: 'Réglez l\'heure.', en: 'Set the time.', es: 'Establecer la hora.', ar: 'ضبط الوقت.' },
+  { id: 'h2', level: 'facile', number: 2, fr: 'La pièce noire a 4 carreaux.', en: 'The black piece has 4 squares.', es: 'La pieza negra tiene 4 casillas.', ar: 'القطعة السوداء تحتوي على 4 مربعات.' },
+  { id: 'h3', level: 'facile', number: 3, fr: 'Insérez la pièce noire dans le tableau marron.', en: 'Insert the black piece into the brown table.', es: 'Inserte la pieza negra en el tablón marrón.', ar: 'أدخل القطعة السوداء في الطاولة البنية.' },
+  { id: 'h4', level: 'facile', number: 4, fr: 'Positionnez la pièce entre les deux lignes pour déchiffrer le code.', en: 'Position the piece between the two lines to decipher the code.', es: 'Coloque la pieza entre las dos líneas para descifrar el código.', ar: 'ضع القطعة السوداء بين الخطين لفك الشفرة.' },
+  { id: 'h5', level: 'facile', number: 5, fr: 'La mallette.', en: 'The briefcase.', es: 'La maleta.', ar: 'الحقيبة.' },
+  { id: 'h6', level: 'facile', number: 6, fr: 'Liez les symboles dessinés dans la mallette avec ceux du mur.', en: 'Link the symbols drawn in the case with those on the wall.', es: 'Vincula los símbolos de la caja con los de la pared.', ar: 'اربط الرموز المرسومة في العلبة بتلك المرسومة على الحائط.' },
+  { id: 'h7', level: 'facile', number: 7, fr: 'Le plafond.', en: 'The ceiling.', es: 'El techo.', ar: 'السقف.' },
+  { id: 'h8', level: 'facile', number: 8, fr: 'Mettez le dé dans son emplacement.', en: 'Put the die in its slot.', es: 'Coloque el dado en su lugar.', ar: 'ضع النرد في مكانه المخصص.' },
+  { id: 'h9', level: 'facile', number: 9, fr: 'Suivez le chemin du dé dessiné sur le plafond.', en: 'Follow the path of the die drawn on the ceiling.', es: 'Sigue el camino del dado dibujado en el techo.', ar: 'اتبع مسار القالب المرسوم على السقف.' },
+  { id: 'h10', level: 'facile', number: 10, fr: 'Mettez le dé en place et renversez-le en suivant le chemin du plafond.', en: 'Put the die in its slot and turn it following the ceiling path.', es: 'Coloca el dado y voltéalo siguiendo el camino del techo.', ar: 'ضع النرد في مكانه واقلبه متبعًا المسار المرسوم على السقف.' },
+  { id: 'h11', level: 'facile', number: 11, fr: 'Les chiffres doivent être en haut.', en: 'The numbers must be at the top.', es: 'Los números deben estar arriba.', ar: 'يجب أن تكون الأرقام في الأعلى.' },
+  { id: 'h12', level: 'facile', number: 12, fr: 'Le poids.', en: 'The weight.', es: 'El peso.', ar: 'الوزن.' },
+  { id: 'h13', level: 'facile', number: 13, fr: 'Schéma des téléphones.', en: 'Phones diagram.', es: 'Diagrama telefónico.', ar: 'مخطط الهاتف.' },
+  { id: 'h14', level: 'facile', number: 14, fr: 'Insérez la carte dans son emplacement.', en: 'Insert the card into its slot.', es: 'Inserte la tarjeta en su ranura.', ar: 'أدخل البطاقة في الفتحة الخاصة بها.' },
+  { id: 'h15', level: 'facile', number: 15, fr: 'Le nombre de tirets pour chaque personnage.', en: 'The number of dashes for each character.', es: 'El número de guiones para cada personaje.', ar: 'عدد الشرطات لكل شخصية.' },
+  { id: 'h16', level: 'facile', number: 16, fr: 'Faites la liaison avec la TV.', en: 'Connect to the TV.', es: 'Conéctate al televisor.', ar: 'الاتصال بالتلفزيون.' },
+  { id: 'h17', level: 'facile', number: 17, fr: 'Réglez l\'heure puis trouvez l\'ordre dans les couleurs.', en: 'Set the time, then find the order in the colors.', es: 'Establece la hora y luego encuentra el orden en los colores.', ar: 'حدد الوقت ثم ابحث عن الترتيب في الألوان.' },
+  { id: 'h18', level: 'facile', number: 18, fr: 'Allumez le laser rouge.', en: 'Turn on the red laser.', es: 'Enciende el láser rojo.', ar: 'قم بتشغيل الليزر الأحمر.' },
+  { id: 'h19', level: 'facile', number: 19, fr: 'Le professeur.', en: 'The professor.', es: 'El profesor.', ar: 'الأستاذ.' },
+  { id: 'h20', level: 'facile', number: 20, fr: 'Tuez le professeur.', en: 'Kill the professor.', es: 'Mata al profesor.', ar: 'اقتل الأستاذ.' },
+  { id: 'h21', level: 'facile', number: 21, fr: 'Le miroir.', en: 'The mirror.', es: 'El espejo.', ar: 'المرآة.' },
+  { id: 'h22', level: 'facile', number: 22, fr: 'Les casiers gris.', en: 'The gray lockers.', es: 'Los casilleros grises.', ar: 'الخزانات الرمادية.' },
+  { id: 'h23', level: 'facile', number: 23, fr: 'Suivez les codes-barres jusqu\'à la sortie.', en: 'Follow the barcodes to the exit path.', es: 'Sigue los códigos de barras hasta la salida.', ar: 'اتبع الرموز الشريطية للوصول إلى مسار الخروج.' },
+
+  // ⚡ DIFFICILE (avec numérotation)
+  { id: 'h24', level: 'difficile', number: 1, fr: 'Tout commence quand le temps est juste.', en: 'It all begins when time is right.', es: 'Todo comienza cuando el tiempo es adecuado.', ar: 'كل شيء يبدأ عندما يحين الوقت المناسب.' },
+  { id: 'h25', level: 'difficile', number: 2, fr: 'Quatre cases, une vérité.', en: 'Four boxes, one truth.', es: 'Cuatro cajas, una verdad.', ar: 'أربع مربعات، حقيقة واحدة.' },
+  { id: 'h26', level: 'difficile', number: 3, fr: 'Le tableau marron attend ce qui lui manque.', en: 'The brown painting awaits what it lacks.', es: 'El cuadro marrón espera lo que le falta.', ar: 'اللوحة البنية تنتظر ما ينقصها.' },
+  { id: 'h27', level: 'difficile', number: 4, fr: 'Entre deux lignes, la vérité se montre.', en: 'Between the lines, the truth reveals itself.', es: 'Entre líneas, la verdad se revela.', ar: 'بين السطور، تتكشف الحقيقة.' },
+  { id: 'h28', level: 'difficile', number: 5, fr: 'Ne regardez pas autour, regardez dedans.', en: 'Don\'t look around, look inside.', es: 'No mires alrededor, mira dentro.', ar: 'لا تنظر حولك، انظر إلى الداخل.' },
+  { id: 'h29', level: 'difficile', number: 6, fr: 'Le plan est dispersé. Reliez-le.', en: 'The plan is scattered. Connect it.', es: 'El plan está disperso. Conéctalo.', ar: 'الخطة مشتتة. اربطها.' },
+  { id: 'h30', level: 'difficile', number: 7, fr: 'Rien ne doit rester libre.', en: 'Nothing should remain free.', es: 'Nada debería quedar libre.', ar: 'لا ينبغي أن يبقى أي شيء حراً.' },
+  { id: 'h31', level: 'difficile', number: 8, fr: 'Le parcours est écrit au-dessus de vous.', en: 'The path is written above you.', es: 'El camino está escrito encima de ti.', ar: 'الطريق مكتوب فوقك.' },
+  { id: 'h32', level: 'difficile', number: 9, fr: 'Le plan se cache au sommet.', en: 'The plan is hidden at the top.', es: 'El plan está oculto en la parte superior.', ar: 'الخطة مخفية في الأعلى.' },
+  { id: 'h33', level: 'difficile', number: 10, fr: 'Rien n\'est léger par hasard.', en: 'Nothing is light by chance.', es: 'Nada es ligero por casualidad.', ar: 'لا شيء خفيف بالصدفة.' },
+  { id: 'h34', level: 'difficile', number: 11, fr: 'Reliez ce qui semble dispersé.', en: 'Connect what seems scattered.', es: 'Conecta lo que parece disperso.', ar: 'اربط ما يبدو متناثراً.' },
+  { id: 'h35', level: 'difficile', number: 12, fr: 'Le vide a été préparé pour quelque chose.', en: 'The void was prepared for something.', es: 'El vacío estaba preparado para algo.', ar: 'الفراغ أُعدّ لشيء ما.' },
+  { id: 'h36', level: 'difficile', number: 13, fr: 'Même les tirets ont été placés pour une raison.', en: 'Even the dashes were placed for a reason.', es: 'Incluso los guiones se colocaron por una razón.', ar: 'حتى الشرطات وُضعت لسبب.' },
+  { id: 'h37', level: 'difficile', number: 14, fr: 'L\'information circule uniquement à travers la TV.', en: 'Information only circulates through the TV.', es: 'La información solo circula por la televisión.', ar: 'لا تنتقل المعلومات إلا عبر التلفزيون.' },
+  { id: 'h38', level: 'difficile', number: 15, fr: 'Le temps et les couleurs révèlent la vérité.', en: 'Time and colors reveal the truth.', es: 'El tiempo y los colores revelan la verdad.', ar: 'يكشف الزمن والألوان الحقيقة.' },
+  { id: 'h39', level: 'difficile', number: 16, fr: 'Activez la ligne invisible.', en: 'Activate the invisible line.', es: 'Activa la línea invisible.', ar: 'فعّل الخط غير المرئي.' },
+  { id: 'h40', level: 'difficile', number: 17, fr: 'Le chef du gang.', en: 'The leader of the gang.', es: 'El líder del gang.', ar: 'زعيم العصابة.' },
+  { id: 'h41', level: 'difficile', number: 18, fr: 'Le stratège doit mourir.', en: 'The strategist must die.', es: 'El estratega debe morir.', ar: 'يجب أن يموت الاستراتيجي.' },
+  { id: 'h42', level: 'difficile', number: 19, fr: 'Inversez votre point de vue.', en: 'Reverse your point of view.', es: 'Invierte tu punto de vista.', ar: 'غيّر وجهة نظرك.' },
+  { id: 'h43', level: 'difficile', number: 20, fr: 'L\'ombre des casiers cache une vérité.', en: 'The shadows of the lockers hide a truth.', es: 'Las sombras de las taquillas esconden una verdad.', ar: 'تخفي ظلال الخزائن حقيقة.' },
+  { id: 'h44', level: 'difficile', number: 21, fr: 'Le chemin de sortie est tracé. Suivez-le.', en: 'The exit path is marked. Follow it.', es: 'La salida está marcada. Síguela.', ar: 'مسار الخروج مُعلّم. اتبعه.' }
+],
+      
+  init() {
+    this.currentLang = state.selectedLang;
+    this.load();
+    this.updateGlobalRemoveButton();
+  },
+
+  save() {
+    localStorage.setItem('phobia_custom_hints', JSON.stringify(this.hints));
+  },
+
+  load() {
+    const saved = localStorage.getItem('phobia_custom_hints');
+    if (saved) {
+      try {
+        this.hints = JSON.parse(saved);
+        console.log('✅ Indices chargés');
+      } catch(e) {
+        console.error('❌ Erreur chargement indices');
+      }
+    }
+  },
+  
+openModal(level) {
+  const modal = document.getElementById('hintsModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalList = document.getElementById('modalHintsList');
+  
+  const levelNames = {
+    'facile': '🟢 Indices Faciles',
+    'difficile': '🔴 Indices Difficiles'
+  };
+  
+  modalTitle.textContent = levelNames[level] || 'Indices';
+  modalList.innerHTML = '';
+  
+  const filteredHints = this.hints.filter(h => h.level === level).sort((a, b) => a.number - b.number);
+  
+  filteredHints.forEach((h, index) => {
+    const text = h[this.currentLang];
+    const isUsed = this.usedHints.includes(h.id);
+    const number = index + 1;
+    
+    const div = document.createElement('div');
+    div.className = 'modal-hint-item';
+    div.innerHTML = `
+      <span class="modal-hint-number">#${number}</span>
+      <span style="flex: 1;">${text} ${isUsed ? '<span class="modal-hint-sent">✓</span>' : ''}</span>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button class="btn" onclick="hintControl.send('${h.id}')" ${isUsed ? 'disabled' : ''}>
+          Envoyer
+        </button>
+        <button class="btn" onclick="hintControl.deleteHint('${h.id}', '${level}')" 
+          style="color: #ff2a2a; text-decoration: underline; padding: 0; background: transparent;">
+          🗑️
+        </button>
+      </div>
+    `;
+    modalList.appendChild(div);
+  });
+  
+  modal.classList.add('active');
+},
+  
+  closeModal(event) {
+    if (event && event.target.id !== 'hintsModal') return;
+    document.getElementById('hintsModal').classList.remove('active');
+  },
+  
+send(id) {
+  const hint = this.hints.find(h => h.id === id);
+  if (!hint) return;
+  const text = hint[this.currentLang];
+  sendToPlayer({ type: 'hint', text, id });
+  
+  // Ajouter seulement si pas déjà envoyé
+  if (!this.usedHints.includes(id)) {
+    this.usedHints.push(id);
+  }
+  if (!this.activeHints.includes(id)) {
+    this.activeHints.push(id);
+  }
+  
+  this.updateGlobalRemoveButton();
+  this.closeModal(); // ⚡ Fermer le modal automatiquement
+  console.log('💡 Indice envoyé:', text);
+},
+
+deleteHint(id, level) {
+  if (!confirm('⚠️ Supprimer définitivement cet indice ?')) return;
+  
+  // Trouver l'indice à supprimer
+  const hintToDelete = this.hints.find(h => h.id === id);
+  if (!hintToDelete) return;
+  
+  const deletedNumber = hintToDelete.number;
+  
+  // Supprimer l'indice
+  this.hints = this.hints.filter(h => h.id !== id);
+  
+  // Réorganiser les numéros des indices du même niveau
+  this.hints
+    .filter(h => h.level === level && h.number > deletedNumber)
+    .forEach(h => {
+      h.number--;
+    });
+  
+  // Supprimer de la liste des indices utilisés si présent
+  this.usedHints = this.usedHints.filter(hintId => hintId !== id);
+  this.activeHints = this.activeHints.filter(hintId => hintId !== id);
+  
+  // Supprimer de l'écran des joueurs si affiché
+  sendToPlayer({ type: 'hint-remove', id });
+  
+  // Sauvegarder les modifications
+  this.save();
+  
+  // Mettre à jour l'affichage
+  this.updateGlobalRemoveButton();
+  this.openModal(level); // Rouvrir le modal pour voir les changements
+  
+  console.log('🗑️ Indice supprimé définitivement:', id);
+},
+  
+removeAllFromScreen() {
+  this.activeHints.forEach(id => {
+    sendToPlayer({ type: 'hint-remove', id });
+  });
+  
+  tempHintControl.tempHints.forEach(hint => {
+    sendToPlayer({ type: 'hint-remove', id: hint.id });
+  });
+  
+  this.activeHints = [];
+  tempHintControl.tempHints = [];
+  tempHintControl.render();
+  this.updateGlobalRemoveButton();
+  
+  console.log('🗑️ Tous les indices supprimés de l\'écran');
+},
+  
+  updateGlobalRemoveButton() {
+    const btn = document.getElementById('globalRemoveBtn');
+    const counter = document.getElementById('hintCounter');
+    
+    counter.textContent = this.usedHints.length;
+    
+    if (this.activeHints.length > 0 || tempHintControl.tempHints.length > 0) {
+      btn.style.display = 'block';
+    } else {
+      btn.style.display = 'none';
+    }
+  },
+  
+addCustom() {
+  const level = prompt("Niveau (facile/difficile):").toLowerCase();
+  if (!['facile', 'difficile'].includes(level)) {
+    alert('Niveau invalide');
+    return;
+  }
+  // ⚠️ Récupérer les indices du niveau ET LES TRIER PAR NUMBER (même si undefined)
+  const levelHints = this.hints.filter(h => h.level === level);
+  // Si number n'existe pas, on le force à 0 pour le tri
+  levelHints.forEach(h => {
+    if (h.number === undefined) h.number = 0;
+  });
+  levelHints.sort((a, b) => a.number - b.number);
+
+  const maxPosition = levelHints.length + 1;
+  const position = parseInt(prompt(`À quelle position insérer l'indice ?
+(1 à ${maxPosition})
+Actuellement ${levelHints.length} indices dans ${level}`));
+  if (isNaN(position) || position < 1 || position > maxPosition) {
+    alert(`Position invalide ! Choisir entre 1 et ${maxPosition}`);
+    return;
+  }
+
+  const fr = prompt("Texte FR:");
+  if (!fr) return;
+  const en = prompt("Texte EN:") || fr;
+  const ar = prompt("Texte AR:") || fr;
+  const es = prompt("Texte ES:") || fr;
+
+  // ⚡ DÉCALAGE DANS LE TABLEAU ORIGINAL this.hints
+  this.hints.forEach(h => {
+    if (h.level === level && h.number >= position) {
+      h.number++; // ⚠️ Ici, si h.number est undefined, ça devient NaN → PROBLÈME !
+    }
+  });
+
+  // ⚠️ CORRECTION : Assure-toi que tous les indices ont un number avant de décaler
+  // On réinitialise les numbers manquants
+  let currentNumber = 1;
+  const sortedLevelHints = this.hints
+    .filter(h => h.level === level)
+    .sort((a, b) => (a.number || 0) - (b.number || 0));
+
+  // Réassigner les numbers corrects pour éviter les undefined
+this.hints.forEach(h => {
+  if (h.level === level && h.number >= position) {
+    h.number++;
+  }
+});
+
+  // ⚡ AJOUTER LE NOUVEL INDICE
+  const newHint = {
+    id: 'custom_' + Date.now(),
+    level,
+    number: position, // ✅ Position demandée
+    fr,
+    en,
+    ar,
+    es
+  };
+
+  this.hints.push(newHint);
+
+  // ⚡ MAINTENANT, RÉORGANISER TOUS LES NUMÉROS DU NIVEAU POUR ÊTRE SÛR
+  const allLevelHints = this.hints.filter(h => h.level === level).sort((a, b) => (a.number || 0) - (b.number || 0));
+  allLevelHints.forEach((h, index) => {
+    h.number = index + 1; // Réattribuer les numéros séquentiellement
+  });
+
+  this.save();
+  alert(`✅ Indice ajouté à la position #${position} dans ${level}`);
+
+  // 🔍 Log pour vérifier
+  console.log('➕ Indice ajouté:', newHint);
+  console.log('📋 Tous les indices de', level, ':',
+    this.hints
+      .filter(h => h.level === level)
+      .sort((a,b) => a.number - b.number)
+      .map(h => `#${h.number}: ${h.fr}`)
+  );
+}
+};
+
+// ===== INDICES TEMPORAIRES =====
+const tempHintControl = {
+  tempHints: [],
+  
+add() {
+  const input = document.getElementById('tempHintInput');
+  const text = input.value.trim();
+  
+  if (!text) {
+    alert('⚠️ Écris un indice avant d\'envoyer !');
+    return;
+  }
+  
+  const id = 'temp_' + Date.now();
+  
+  this.tempHints.push({ id, text });
+  hintControl.activeHints.push(id); // ⚡ Ajouter aux hints actifs
+  hintControl.usedHints.push(id);
+  
+  sendToPlayer({ type: 'hint', text, id });
+  
+  this.render();
+  hintControl.updateGlobalRemoveButton();
+  
+  input.value = '';
+  
+  console.log('⚡ Indice temporaire envoyé:', text);
+},
+  
+  render() {
+    const container = document.getElementById('tempHintsList');
+    
+    if (this.tempHints.length === 0) {
+      container.innerHTML = '';
+      return;
+    }
+    
+    container.innerHTML = '';
+    
+    this.tempHints.forEach(hint => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.style.background = '#1a2a3a';
+      div.style.borderLeft = '4px solid #00b4ff';
+      div.innerHTML = `
+        <span>⚡ ${hint.text}</span>
+      `;
+      container.appendChild(div);
+    });
+  },
+  
+  clear() {
+    this.tempHints.forEach(hint => {
+      sendToPlayer({ type: 'hint-remove', id: hint.id });
+    });
+    
+    this.tempHints = [];
+    this.render();
+    
+    console.log('⚡ Tous les indices temporaires effacés');
+  }
+};
+   
+// ===== SONS ===== 
+  const soundControl = {
+  sounds: [],
+  db: null,
+  
+async init() {
+  const request = indexedDB.open('PhobiaSounds', 1);
+  
+  request.onupgradeneeded = (e) => {
+    const db = e.target.result;
+    if (!db.objectStoreNames.contains('sounds')) {
+      db.createObjectStore('sounds', { keyPath: 'id' });
+    }
+  };
+  
+  request.onsuccess = async (e) => {
+    this.db = e.target.result;
+    await this.loadFromDB();
+    await this.addDefaultSounds(); // ⚡ Ajouter sons par défaut
+    this.render();
+    console.log('✅ IndexedDB sons prêt');
+  };
+  
+  request.onerror = () => {
+    console.error('❌ Erreur IndexedDB');
+  };
+},
+
+// ⚡ NOUVELLE FONCTION : Ajouter des sons par défaut
+async addDefaultSounds() {
+  const alarmExists = this.sounds.some(s => s.name === 'Bank alarm');
+  
+  if (!alarmExists) {
+    // Ajouter le son d'alarme par défaut
+    const defaultSound = {
+      id: 'sound_default_alarm',
+      name: 'Bank alarm',
+      data: 'lacasa-alarm.mp3' // ⚡ Nom du fichier audio
+    };
+    
+    await this.saveToDB(defaultSound);
+    this.sounds.push(defaultSound);
+    console.log('✅ Son par défaut ajouté: lacasa-alarm');
+  }
+
+  const sound2Exists = this.sounds.some(s => s.name === 'indice');
+  if (!sound2Exists) {
+  const sound2 = {
+       id: 'sound_default_hint',
+       name: 'indice',
+       data: 'indicesound.mp3'
+   };
+    await this.saveToDB(sound2);
+     this.sounds.push(sound2);
+ }
+},
+  
+  async loadFromDB() {
+    return new Promise((resolve) => {
+      const tx = this.db.transaction('sounds', 'readonly');
+      const store = tx.objectStore('sounds');
+      const request = store.getAll();
+      
+      request.onsuccess = () => {
+        this.sounds = request.result;
+        resolve();
+      };
+    });
+  },
+  
+  async saveToDB(sound) {
+    return new Promise((resolve) => {
+      const tx = this.db.transaction('sounds', 'readwrite');
+      const store = tx.objectStore('sounds');
+      store.put(sound);
+      tx.oncomplete = () => resolve();
+    });
+  },
+  
+  async deleteFromDB(id) {
+    return new Promise((resolve) => {
+      const tx = this.db.transaction('sounds', 'readwrite');
+      const store = tx.objectStore('sounds');
+      store.delete(id);
+      tx.oncomplete = () => resolve();
+    });
+  },
+  
+  add() {
+    document.getElementById('soundInput').click();
+  },
+  
+  async handleFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const name = prompt('Nom du son:', file.name.replace(/\.[^/.]+$/, ""));
+    if (!name) return;
+    
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const sound = {
+        id: 'sound_' + Date.now(),
+        name: name,
+        data: e.target.result
+      };
+      
+      await this.saveToDB(sound);
+      this.sounds.push(sound);
+      this.render();
+      console.log('✅ Son ajouté:', name);
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  },
+  
+play(id) {
+  const sound = this.sounds.find(s => s.id === id);
+  if (!sound) return;
+  
+  // ✅ ENVOYER uniquement aux joueurs (PAS de Audio ici)
+  sendToPlayer({ type: 'sound', soundData: sound.data });
+  console.log('🔊 Son envoyé aux joueurs:', sound.name);
+},
+  
+  async remove(id) {
+    if (!confirm('Supprimer ce son ?')) return;
+    await this.deleteFromDB(id);
+    this.sounds = this.sounds.filter(s => s.id !== id);
+    this.render();
+    console.log('🗑️ Son supprimé');
+  },
+  
+render() {
+  const container = document.getElementById('soundList');
+  container.innerHTML = '';
+  
+  this.sounds.forEach(sound => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <span style="flex: 1; font-size: 0.85rem;">🔊 ${sound.name}</span>
+      <div style="display: flex; gap: 6px;">
+        <button class="btn" onclick="soundControl.play('${sound.id}')" style="width: 35px; padding: 6px; margin: 0; font-size: 0.9rem;">🔊</button>
+        <button class="btn btn-danger" onclick="soundControl.remove('${sound.id}')" style="width: 35px; padding: 6px; margin: 0; font-size: 0.9rem;">🗑️</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+  
+  if (this.sounds.length === 0) {
+    container.innerHTML = '<p style="color:#666;">Aucun son ajouté</p>';
+  }
+}
+};
+    
+// ===== SYSTÈME =====
+// ===== SYSTÈME =====
+const systemControl = {
+  showResetModal() {
+    // Créer la popup personnalisée
+    const modal = document.createElement('div');
+    modal.id = 'resetModal';
+    modal.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    `;
+    
+    modal.innerHTML = `
+      <div style="
+        background: #1a1a1a;
+        border: 3px solid #C8102E;
+        border-radius: 15px;
+        padding: 30px;
+        max-width: 500px;
+        box-shadow: 0 0 30px rgba(200, 16, 46, 0.8);
+      ">
+        <h2 style="color: #C8102E; margin-bottom: 20px; text-align: center;">
+          🔄 Réinitialisation
+        </h2>
+        
+        <p style="margin-bottom: 20px; text-align: center; font-size: 1rem;">
+          Voulez-vous réinitialiser la salle ?
+        </p>
+        
+        <div style="margin-bottom: 25px;">
+          <label style="display: block; color: #C8102E; margin-bottom: 10px; font-size: 1rem;">
+            Choisir la langue pour la prochaine partie :
+          </label>
+          <select id="resetLangSelect" style="
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            background: #2a2a2a;
+            color: white;
+            border: 2px solid #C8102E;
+            border-radius: 6px;
+            cursor: pointer;
+          ">
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="ar">🇸🇦 العربية</option>
+            <option value="es">🇪🇸 Español</option>
+          </select>
+        </div>
+        
+        <div style="display: flex; gap: 15px; justify-content: center;">
+          <button id="confirmResetBtn" style="
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            background: #C8102E;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+          ">
+            ✅ Confirmer
+          </button>
+          
+          <button id="cancelResetBtn" style="
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            background: #666;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+          ">
+            ❌ Annuler
+          </button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Pré-sélectionner la langue actuelle
+    const currentLang = state.selectedLang || 'fr';
+    document.getElementById('resetLangSelect').value = currentLang;
+    
+    // Gérer les clics
+    document.getElementById('confirmResetBtn').onclick = () => {
+      const newLang = document.getElementById('resetLangSelect').value;
+      this.performReset(newLang);
+      modal.remove();
+    };
+    
+    document.getElementById('cancelResetBtn').onclick = () => {
+      modal.remove();
+    };
+    
+    // Fermer en cliquant sur le fond
+    modal.onclick = (e) => {
+      if (e.target === modal) {
+        modal.remove();
+      }
+    };
+  },
+  
+  performReset(newLang) {
+    // Sauvegarder la nouvelle langue
+    state.selectedLang = newLang;
+    localStorage.setItem('phobia_game_language', newLang);
+
+    hintControl.currentLang = newLang;
+    
+    // Mettre à jour l'affichage de la langue
+    const langNames = {
+      'fr': 'Français',
+      'en': 'English',
+      'ar': 'العربية',
+      'es': 'Español'
+    };
+    document.getElementById('selectedLang').textContent = langNames[newLang];
+    document.getElementById('hintsLangDisplay').textContent = langNames[newLang];
+    
+    // Arrêter le son warning si actif
+    timerControl.stopWarningSound();
+    
+    clearInterval(state.interval);
+    state.timer = 3600;
+    state.isRunning = false;
+    state.gameStarted = false;
+    
+    // Vider les indices
+    hintControl.usedHints = [];
+    hintControl.activeHints = [];
+    
+    // Vider les indices temporaires
+    tempHintControl.tempHints.forEach(hint => {
+      sendToPlayer({ type: 'hint-remove', id: hint.id });
+    });
+    tempHintControl.tempHints = [];
+    tempHintControl.render();
+    
+    document.getElementById('gmTimer').textContent = '60:00';
+    hintControl.updateGlobalRemoveButton();
+    sendToPlayer({ type: 'reset' });
+    
+    // Réactiver le bouton Démarrer
+    document.getElementById('startGameBtn').disabled = false;
+    document.getElementById('startGameBtn').style.opacity = '1';
+    document.getElementById('startGameBtn').style.cursor = 'pointer';
+    document.getElementById('startStatus').textContent = 'Clique pour lancer la partie';
+    
+    console.log('🔄 Reset complet - Nouvelle langue:', newLang);
+  },
+  
+  reset() {
+    this.showResetModal();
+  }
+};
+
+// ⚡ INIT
+window.onload = async function() {
+  // ⚡ CHARGER LA LANGUE D'ABORD
+  loadLanguage();
+  
+  // Initialiser les contrôles
+  await soundControl.init();
+  hintControl.init();
+  tempHintControl.render();
+  
+  console.log('✅ Game Master prêt - Langue:', state.selectedLang);
+};
+
+  </script>
+
+</body>
+</html>

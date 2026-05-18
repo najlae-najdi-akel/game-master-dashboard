@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Casa De Papel - Écran Joueurs</title>
+<audio id="hintSound" preload="auto">
+    <source src="Indicesound.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="warningSound" preload="auto">
+    <source src="2min-alarm.mp3" type="audio/mpeg">
+  </audio>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body, html {
+      height: 100vh;
+      width: 100vw;
+      background-image: url(background-lacasa.png);
+      color: white;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    @font-face {
+      font-family: 'Digital-7';
+      src: url('./digital-7 (mono).ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    /* Rectangles rouges transparents */
+    .glitch-bar {
+      position: absolute;
+      height: 60px;
+      background: rgba(200, 16, 46, 0.6);
+      opacity: 0;
+      animation: glitchBroken 2s infinite;
+      mix-blend-mode: screen;
+      box-shadow: 0 0 20px rgba(200, 16, 46, 0.8);
+    }
+
+    /* Traits fins noirs et gris */
+    .glitch-line {
+      position: absolute;
+      height: 2px;
+      background: #000000;
+      opacity: 0;
+      animation: glitchLine 1.5s infinite;
+      box-shadow: 0 1px 0 #666666;
+    }
+
+    /* Positions rectangles rouges */
+    .glitch-bar:nth-child(1) { top: 12%; left: 5%; width: 15%; height: 40px; animation-delay: 0s; }
+    .glitch-bar:nth-child(2) { top: 35%; left: 70%; width: 25%; height: 80px; animation-delay: 0.4s; }
+    .glitch-bar:nth-child(3) { top: 60%; left: 15%; width: 30%; height: 50px; animation-delay: 0.8s; }
+    .glitch-bar:nth-child(4) { top: 25%; left: 40%; width: 20%; height: 35px; animation-delay: 1.2s; }
+    .glitch-bar:nth-child(5) { top: 80%; left: 60%; width: 18%; height: 45px; animation-delay: 1.6s; }
+    .glitch-bar:nth-child(6) { top: 45%; left: 80%; width: 15%; height: 60px; animation-delay: 2s; }
+    .glitch-bar:nth-child(7) { top: 70%; left: 10%; width: 22%; height: 55px; animation-delay: 2.4s; }
+    .glitch-bar:nth-child(8) { top: 15%; left: 85%; width: 12%; height: 38px; animation-delay: 2.8s; }
+
+    /* Positions traits fins */
+    .glitch-line:nth-child(9) { top: 18%; left: 20%; width: 40%; animation-delay: 0.2s; }
+    .glitch-line:nth-child(10) { top: 42%; left: 55%; width: 35%; animation-delay: 0.6s; background: #666666; }
+    .glitch-line:nth-child(11) { top: 65%; left: 8%; width: 28%; animation-delay: 1s; }
+    .glitch-line:nth-child(12) { top: 30%; left: 65%; width: 25%; animation-delay: 1.4s; background: #333333; }
+    .glitch-line:nth-child(13) { top: 75%; left: 45%; width: 32%; animation-delay: 1.8s; }
+    .glitch-line:nth-child(14) { top: 50%; left: 12%; width: 38%; animation-delay: 2.2s; background: #666666; }
+    .glitch-line:nth-child(15) { top: 88%; left: 70%; width: 22%; animation-delay: 2.6s; }
+
+    /* Animation rectangles rouges */
+    @keyframes glitchBroken {
+      0% { opacity: 0; transform: translateX(0) scaleX(1); }
+      2% { opacity: 0.9; transform: translateX(-8px) scaleX(1.1); }
+      4% { opacity: 0.7; transform: translateX(5px) scaleX(0.95); }
+      6% { opacity: 0.95; transform: translateX(-3px) scaleX(1.05); }
+      8% { opacity: 0; transform: translateX(0) scaleX(1); }
+      100% { opacity: 0; }
+    }
+
+    /* Animation traits fins */
+    @keyframes glitchLine {
+      0% { opacity: 0; transform: translateX(0); }
+      3% { opacity: 0.8; transform: translateX(-15px); }
+      6% { opacity: 0.6; transform: translateX(10px); }
+      9% { opacity: 0; transform: translateX(0); }
+      100% { opacity: 0; }
+    } 
+
+    /* Fumée rouge */
+    .red-smoke {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, 
+        rgba(200, 16, 46, 0.8) 0%,
+        rgba(200, 16, 46, 0.5) 40%,
+        rgba(200, 16, 46, 0.2) 70%,
+        transparent 100%);
+      border-radius: 50%;
+      filter: blur(50px);
+      opacity: 0;
+      animation: smokeFloat 6s infinite ease-in-out;
+    }
+
+    .red-smoke:nth-child(16) { bottom: 5%; left: 3%; animation-delay: 0s; width: 280px; height: 280px; transform: translate(-50%, -50%); }
+    .red-smoke:nth-child(17) { top: 60%; left: 70%; animation-delay: 2s; width: 350px; height: 350px; }
+    .red-smoke:nth-child(18) { top: 40%; left: 40%; animation-delay: 4s; width: 280px; height: 280px; }
+    .red-smoke:nth-child(19) { top: 10%; left: 75%; animation-delay: 1s; width: 320px; height: 320px; }
+    .red-smoke:nth-child(20) { top: 75%; left: 15%; animation-delay: 3s; width: 290px; height: 290px; }
+    .red-smoke:nth-child(21) { top: 50%; left: 85%; animation-delay: 5s; width: 310px; height: 310px; }
+
+    @keyframes smokeFloat {
+      0% { opacity: 0; transform: translate(0, 0) scale(1); }
+      15% { opacity: 0.9; transform: translate(30px, -20px) scale(1.1); }
+      30% { opacity: 0.7; transform: translate(-20px, 30px) scale(0.95); }
+      45% { opacity: 0.95; transform: translate(40px, 10px) scale(1.05); }
+      60% { opacity: 0.6; transform: translate(-30px, -30px) scale(1); }
+      75% { opacity: 0.85; transform: translate(20px, 40px) scale(1.08); }
+      100% { opacity: 0; transform: translate(0, 0) scale(1); }
+    }
+  
+    /* Fumée verte pour la victoire */
+.green-smoke {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, 
+    rgba(111, 242, 177, 0.8) 0%,
+    rgba(111, 242, 177, 0.5) 40%,
+    rgba(111, 242, 177, 0.2) 70%,
+    transparent 100%);
+  border-radius: 50%;
+  filter: blur(50px);
+  opacity: 0;
+  animation: smokeFloat 6s infinite ease-in-out;
+}
+
+.green-smoke:nth-child(1) { bottom: 5%; left: 3%; animation-delay: 0s; width: 280px; height: 280px; transform: translate(-50%, -50%); }
+.green-smoke:nth-child(2) { top: 60%; left: 70%; animation-delay: 2s; width: 350px; height: 350px; }
+.green-smoke:nth-child(3) { top: 40%; left: 40%; animation-delay: 4s; width: 280px; height: 280px; }
+.green-smoke:nth-child(4) { top: 10%; left: 75%; animation-delay: 1s; width: 320px; height: 320px; }
+.green-smoke:nth-child(5) { top: 75%; left: 15%; animation-delay: 3s; width: 290px; height: 290px; }
+.green-smoke:nth-child(6) { top: 50%; left: 85%; animation-delay: 5s; width: 310px; height: 310px; } 
+    /* Lignes de scan TV */
+    .scanlines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      animation: scanMove 8s linear infinite;
+    }
+
+    /* Bruit statique */
+    .noise-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.03;
+      mix-blend-mode: overlay;
+    }
+
+    /* Distorsion RGB */
+    .rgb-distortion {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, 
+        rgba(200, 16, 46, 0.1) 0%, 
+        transparent 50%, 
+        rgba(0, 180, 255, 0.1) 100%);
+      animation: rgbShift 4s infinite;
+    }
+
+    @keyframes scanMove {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(50px); }
+    }
+
+    @keyframes rgbShift {
+      0%, 100% { transform: translateX(0); }
+      33% { transform: translateX(2px); }
+      66% { transform: translateX(-2px); }
+    }
+
+    /* ÉCRAN D'ACCUEIL */
+    #welcomeScreen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 1s;
+      background: #000000;
+    }
+    #welcomeScreen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* INTERFACE JEU */
+    #gameInterface {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* TIMER */
+    #timerContainer {
+      position: absolute;
+      top: 15vh;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.8s;
+    }
+    #timerContainer.visible {
+      opacity: 1;
+    }
+    #timer {
+      font-size: 12vw;
+      font-weight: normal;
+      color: #C8102E;
+      text-shadow: 
+        0 0 20px #C8102E,
+        0 0 40px #C8102E,
+        0 0 60px #C8102E,
+        0 0 80px #C8102E,
+        3px 0 0 #ff0000,
+        -3px 0 0 #ff0000;
+      font-family: 'Digital-7', monospace;
+      letter-spacing: 20px;
+      filter: brightness(1.2);
+      position: relative;
+      animation: timerGlitch 3s infinite;
+    }
+
+    /* Glitch du timer */
+    @keyframes timerGlitch {
+      0%, 90%, 100% { 
+        transform: translate(0, 0);
+        text-shadow: 
+          0 0 20px #C8102E,
+          0 0 40px #C8102E,
+          3px 0 0 #ff0000,
+          -3px 0 0 #ff0000;
+      }
+      91% { 
+        transform: translate(-2px, 2px);
+        text-shadow: 
+          0 0 30px #C8102E,
+          5px 0 0 #ff0000,
+          -5px 0 0 #ff0000;
+      }
+      93% { 
+        transform: translate(2px, -2px);
+        text-shadow: 
+          0 0 30px #C8102E,
+          -5px 0 0 #ff0000,
+          5px 0 0 #ff0000;
+      }
+      95% { 
+        transform: translate(0, 0);
+      }
+    }
+
+    /* Effet LED segmenté */
+    #timer::before {
+      content: attr(data-time);
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      color: #C8102E;
+      text-shadow: none;
+      z-index: -1;
+      filter: blur(10px);
+    }
+    .timerLabel {
+      font-size: 2vw;
+      color: #C8102E;
+      margin-top: 20px;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      opacity: 0.8;
+      font-family: 'Digital-7', monospace;
+    }
+
+    /* INDICES */
+    #hintsContainer {
+      position: absolute;
+      bottom: 8vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-height: 35vh;
+      overflow-y: auto;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 10px;
+    }
+    .hintBubble {
+      background: #C8102E;
+      backdrop-filter: blur(15px);
+      border: 3px solid #C8102E;
+      border-radius: 20px;
+      padding: 20px 30px;
+      font-size: 2.5vw;
+      text-align: center;
+      animation: slideUp 0.5s ease-out;
+      box-shadow: 0 0 30px #C8102E;
+    }
+
+    /* ÉCRAN DE FIN */
+    #endScreen {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 100;
+      pointer-events: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+#endMessage {
+  font-weight: bold;
+  margin-bottom: 20px;
+  pointer-events: auto;
+  text-align: center;
+  line-height: 1.5;
+}
+
+   .victory {
+  font-size: 3vw;
+  color: #11f05b !important;
+  text-shadow: 0 0 50px #11f05b;
+  animation: glowGreen 1.5s infinite alternate !important;
+}
+
+    .gameover {
+      font-size: 10vw;
+      color: #ff2a2a;
+      text-shadow: 0 0 20px #ff2a2a;
+      animation: shake 0.5s;
+    }
+
+    #stats {
+      font-size: 3vw;
+      text-align: center;
+      color: #11f05b;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      pointer-events: auto;
+      max-width: 80%;
+    }
+
+    /* WARNING OVERLAY */
+    .warningOverlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 40, 40, 0.15);
+      z-index: 10;
+      display: none;
+      animation: warningPulse 1s infinite;
+    }
+
+    /* ANIMATIONS */
+    @keyframes slideUp {
+      from { transform: translateY(100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 30px #C8102E; }
+      to { text-shadow: 0 0 60px #C8102E; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    @keyframes warningPulse {
+      0%, 100% { background: rgba(255, 40, 40, 0.1); }
+      50% { background: rgba(255, 40, 40, 0.3); }
+    }
+
+    /* Scrollbar custom */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); }
+    ::-webkit-scrollbar-thumb { background: #C8102E; border-radius: 10px; }
+
+    .escape-logo {
+      position: absolute;
+      top: 5%;
+      left: 3%;
+      width: 150px;
+      height: auto;
+      z-index: 10;
+      animation: floatLogo 3s ease-in-out infinite;
+      transform-origin: center;
+      filter: drop-shadow(0 0 5px rgba(200, 16, 46, 0.8));
+    }
+
+    /* BOUTON MUSIQUE D'AMBIANCE */
+#startMusicBtn {
+  position: fixed;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  padding: 20px 40px;
+  font-size: 1.0rem;
+  font-weight: bold;
+  background: linear-gradient(135deg, #C8102E 0%, #a00a24 100%);
+  color: white;
+  border: 3px solid #fff;
+  border-radius: 15px;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(200, 16, 46, 0.8);
+  animation: pulseButton 2s infinite;
+  font-family: 'Orbitron', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+#startMusicBtn:hover {
+  background: linear-gradient(135deg, #ff2a2a 0%, #C8102E 100%);
+  transform: translateX(-50%) scale(1.05);
+}
+
+@keyframes pulseButton {
+  0%, 100% { box-shadow: 0 0 30px rgba(200, 16, 46, 0.8); }
+  50% { box-shadow: 0 0 50px rgba(200, 16, 46, 1); }
+}
+
+    @keyframes floatLogo {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+      100% { transform: translateY(0); }
+    }
+
+/* EFFET PLUIE DE DOLLARS */
+#moneyRain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 99;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.dollar-bill {
+  position: absolute;
+  width: 120px;  /* Largeur du billet */
+  height: 60px;  /* Hauteur du billet */
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  animation: fallDown linear forwards;
+  opacity: 0.9;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+@keyframes fallDown {
+  0% {
+    transform: translateY(-100px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0.5;
+  }
+}
+/* GREEN VICTORY OVERLAY */
+.victoryOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(111, 242, 177, 0.15);
+  z-index: 10;
+  display: none;
+  animation: victoryPulse 1s infinite;
+}
+
+@keyframes victoryPulse {
+  0%, 100% { background: rgba(111, 242, 177, 0.1); }
+  50% { background: rgba(111, 242, 177, 0.3); }
+}
+
+@keyframes glowGreen {
+  from { text-shadow: 0 0 30px #6ff2b1; }
+  to { text-shadow: 0 0 60px #6ff2b1; }
+}
+
+#videoPlayer {
+  /* Force le rendu logiciel (utile si glitch HDMI) */
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  image-rendering: -webkit-optimize-contrast;
+  /* Désactive les effets qui peuvent causer des conflits */
+  filter: none !important;
+  mix-blend-mode: normal !important;
+}
+  </style>
+</head>
+<body>
+
+  <!-- Warning Overlay -->
+  <div class="warningOverlay" id="warningOverlay"></div>
+  <div class="victoryOverlay" id="victoryOverlay"></div>
+  <img src="logo-phobiaescaperoom.png" alt="Logo Escape Room" class="escape-logo" id="escapeLogo">
+
+  <!-- ÉCRAN D'ACCUEIL -->
+  <div id="welcomeScreen">
+  
+  <!-- ⚡ BOUTON MUSIQUE -->
+  <button id="startMusicBtn" onclick="startMusicManually()">
+    🎵 Démarrer la Musique
+  </button>
+  
+  <video autoplay loop muted playsinline style="
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+    ">
+      <source src="lacasaanimation.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- INTERFACE DE JEU -->
+  <div id="gameInterface">
+
+    <!-- EFFET GLITCH TV + FUMÉE -->
+    <div class="glitch-overlay" id="glitchOverlay">
+      <!-- 8 Rectangles rouges transparents -->
+      <div class="glitch-bar"></div>
+      <div class="glitch-bar"></div>
+      <div class="glitch-bar"></div>
+      <div class="glitch-bar"></div>
+      <div class="glitch-bar"></div>
+      <div class="glitch-bar"></div>
+      <div class="glitch-bar"></div>
+      <div class="glitch-bar"></div>
+
+      <!-- FUMÉE VERTE VICTOIRE -->
+<div class="victory-smoke-overlay" id="victorySmokeOverlay" style="display:none;">
+  <div class="green-smoke"></div>
+  <div class="green-smoke"></div>
+  <div class="green-smoke"></div>
+  <div class="green-smoke"></div>
+  <div class="green-smoke"></div>
+  <div class="green-smoke"></div>
+</div>
+      
+      <!-- 7 Traits fins noirs/gris -->
+      <div class="glitch-line"></div>
+      <div class="glitch-line"></div>
+      <div class="glitch-line"></div>
+      <div class="glitch-line"></div>
+      <div class="glitch-line"></div>
+      <div class="glitch-line"></div>
+      <div class="glitch-line"></div>
+      
+      <!-- 6 Fumées rouges -->
+      <div class="red-smoke"></div>
+      <div class="red-smoke"></div>
+      <div class="red-smoke"></div>
+      <div class="red-smoke"></div>
+      <div class="red-smoke"></div>
+      <div class="red-smoke"></div>
+      
+      <canvas class="noise-canvas" id="noiseCanvas"></canvas>
+      <div class="scanlines"></div>
+      <div class="rgb-distortion"></div>
+    </div>
+
+    <!-- TIMER -->
+    <div id="timerContainer">
+      <div id="timer" data-time="60:00">60:00</div>
+      <div class="timerLabel">TIME LEFT</div>
+    </div>
+    
+    <!-- INDICES -->
+    <div id="hintsContainer"></div>
+
+    <!-- LECTEUR VIDÉO -->
+    <video id="videoPlayer" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; z-index:1000; background:#000;"></video>
+
+    <!-- ÉCRAN DE FIN -->
+    <div id="endScreen">
+      <div id="moneyRain"></div>
+      <div id="endMessage"></div>
+      <div id="stats"></div>
+    </div>
+  </div>
+
+  <script>
+
+// ===== ÉTAT DU JEU =====
+const gameState = {
+      timer: 3600,
+      isRunning: false,
+      hints: new Map(),
+      status: 'welcome',
+      isPreview: false
+    };
+
+    // ===== DÉTECTION MODE PREVIEW =====
+    const urlParams = new URLSearchParams(window.location.search);
+    gameState.isPreview = urlParams.get('preview') === 'true';
+
+    // ===== COMMUNICATION =====
+    const messageChannel = new BroadcastChannel('phobia-game');
+    
+    messageChannel.addEventListener('message', function(event) {
+      handleCommand(event.data);
+    });
+
+    // Fallback localStorage
+    function checkLocalStorage() {
+      try {
+        const cmd = localStorage.getItem('phobia_cmd');
+        if (cmd) {
+          const data = JSON.parse(cmd);
+          if (Date.now() - data.timestamp < 2000) {
+            handleCommand(data);
+          }
+          localStorage.removeItem('phobia_cmd');
+        }
+      } catch(e) {}
+    }
+
+    // ===== TRAITEMENT COMMANDES =====
+    function handleCommand(data) {
+      if (!data || !data.type) return;
+      
+      console.log('📨 Commande:', data.type);
+      
+      switch(data.type) {
+        case 'timer-start':
+          if (gameState.status === 'welcome') {
+            startGameFromWelcome();
+          }
+          gameState.timer = data.seconds || 3600;
+          updateTimerDisplay();
+          startTimer();
+          break;
+          
+        case 'timer-update':
+          gameState.timer = data.seconds;
+          updateTimerDisplay();
+          break;
+          
+        case 'timer-pause':
+          stopTimer();
+          break;
+          
+        case 'hint':
+          if (!gameState.hints.has(data.id)) {
+            addHint(data.text, data.id);
+          }
+          break;
+          
+        case 'hint-remove':
+          removeHint(data.id);
+          break;
+          
+        case 'victory':
+          finishGame(true, data.hintsCount || 0);
+          break;
+  
+        case 'gameover':
+          finishGame(false, data.hintsCount || 0);
+          break;
+          
+        case 'reset':
+          resetGame();
+          break;
+          
+        case 'video':
+          playVideo(data.videoData);
+          break;
+
+        case 'sound':
+          playAudio(data.soundData);
+          break;
+
+        case 'warning-start':
+          startWarningSound();
+          break;
+  
+        case 'warning-stop':
+          stopWarningSound();
+          break;  
+
+        case 'start-game':
+          playIntroVideo(data.lang);
+          break;
+        
+        case 'video-ended':
+          console.log('📨 Vidéo terminée - Démarrage auto du timer');
+          timerControl.start();
+          break;
+      }
+    }
+
+// ===== TRANSITION ÉCRAN ACCUEIL → JEU =====
+function startGameFromWelcome() {
+  console.log('🎮 Démarrage du jeu');
+  
+  const welcomeScreen = document.getElementById('welcomeScreen');
+  const gameInterface = document.getElementById('gameInterface');
+  
+  // ⚡ SUPPRIMER TOUS LES DÉLAIS - Transition immédiate
+  welcomeScreen.style.display = 'none';
+  gameInterface.style.display = 'block';
+  
+  // ✅ ACTIVER les effets glitch immédiatement
+  document.getElementById('glitchOverlay').style.display = 'block';
+  startNoiseAnimation();
+  
+  // ⚡ Timer container visible immédiatement (mais sera masqué par la vidéo)
+  document.getElementById('timerContainer').style.display = 'block';
+  
+  gameState.status = 'playing';
+  console.log('✅ Interface de jeu activée immédiatement');
+}
+
+// ===== TIMER =====
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const s = (seconds % 60).toString().padStart(2, '0');
+      return m + ':' + s;
+    }
+
+function updateTimerDisplay() {
+  const timeStr = formatTime(gameState.timer);
+  const timerEl = document.getElementById('timer');
+  timerEl.textContent = timeStr;
+  timerEl.setAttribute('data-time', timeStr);
+  
+  // ⚡ Warning à 2 minutes
+  if (gameState.timer === 120) {
+    console.log('⚠️ 2 MINUTES - Démarrage warning');
+    // Le warning sera déclenché par le Game Master via 'warning-start'
+  }
+  
+  // Warning visuel à 2 minutes
+  if (gameState.timer <= 120 && gameState.timer > 0) {
+    timerEl.style.color = '#ff2a2a';
+    timerEl.style.textShadow = '0 0 20px #ff2a2a, 0 0 40px #ff2a2a';
+    document.getElementById('warningOverlay').style.display = 'block';
+  } else {
+    timerEl.style.color = '#C8102E';
+    timerEl.style.textShadow = '0 0 20px #C8102E, 0 0 40px #C8102E';
+    document.getElementById('warningOverlay').style.display = 'none';
+  }
+}
+
+    function startTimer() {
+      if (gameState.isRunning) return;
+      gameState.isRunning = true;
+      console.log('▶️ Timer en écoute (contrôlé par Game Master)');
+    }
+
+    function stopTimer() {
+      gameState.isRunning = false;
+      console.log('⏸️ Timer en pause');
+    }
+
+    // ===== INDICES =====
+    function addHint(text, id) {
+      if (gameState.hints.has(id)) {
+        console.log('⚠️ Indice déjà affiché:', id);
+        return;
+      }
+      
+      gameState.hints.set(id, { text, id, timestamp: Date.now() });
+      renderHints();
+      playSound('hint');
+      console.log('💡 Indice ajouté:', text);
+    }
+
+    function removeHint(id) {
+      if (gameState.hints.delete(id)) {
+        renderHints();
+        console.log('🗑️ Indice supprimé:', id);
+      }
+    }
+
+    function renderHints() {
+      const container = document.getElementById('hintsContainer');
+      container.innerHTML = '';
+      
+      gameState.hints.forEach(hint => {
+        const div = document.createElement('div');
+        div.className = 'hintBubble';
+        div.textContent = '💡 ' + hint.text;
+        container.appendChild(div);
+      });
+      
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // ===== AUDIO MANAGER =====
+    const audioManager = {
+     ambiance: null,
+      isPlaying: false,
+      
+      init() {
+        this.ambiance = new Audio('PLAYLIST CASA DE PAPEL.mp3');
+        this.ambiance.loop = true;
+        this.ambiance.volume = 0.3;
+        console.log('🎵 AudioManager initialisé');
+      },
+      
+      play() {
+        if (!this.ambiance || this.isPlaying) return;
+        
+        this.ambiance.play().then(() => {
+          this.isPlaying = true;
+          console.log('🎵 Musique d\'ambiance démarrée');
+        }).catch(e => {
+          console.log('⚠️ Autoplay bloqué:', e);
+        });
+      },
+      
+      pause() {
+        if (!this.ambiance || !this.isPlaying) return;
+        this.ambiance.pause();
+        this.isPlaying = false;
+        console.log('⏸️ Musique d\'ambiance en pause');
+      },
+      
+      resume() {
+        if (!this.ambiance) return;
+        this.ambiance.play().then(() => {
+          this.isPlaying = true;
+          console.log('▶️ Musique d\'ambiance reprise');
+        }).catch(e => console.log('Erreur reprise:', e));
+      },
+      
+      /*stop() {
+        if (!this.ambiance) return;
+        this.ambiance.pause();
+        this.ambiance.currentTime = 0;
+        this.isPlaying = false;
+        console.log('⏹️ Musique d\'ambiance arrêtée');
+      }*/
+    };
+
+    // ===== ÉCOUTE DES COMMANDES MUSIQUE =====
+function checkMusicCommand() {
+  try {
+    const cmd = localStorage.getItem('phobia_music_command');
+    if (cmd) {
+      const data = JSON.parse(cmd);
+      if (Date.now() - data.timestamp < 2000) {
+        if (data.action === 'start' && !audioManager.isPlaying) {
+          audioManager.play();
+          console.log('🎵 Musique démarrée depuis index');
+        } else if (data.action === 'pause') {
+          audioManager.pause();
+        } else if (data.action === 'resume') {
+          audioManager.resume();
+        }
+      }
+      localStorage.removeItem('phobia_music_command');
+    }
+  } catch(e) {}
+}
+
+// Vérifier toutes les 500ms
+setInterval(checkMusicCommand, 500);
+
+    // ===== SONS =====
+function playSound(type) {
+  // ⚡ Baisser le volume au lieu d'arrêter
+  const originalVolume = audioManager.ambiance ? audioManager.ambiance.volume : 0.3;
+  if (audioManager.ambiance && audioManager.isPlaying) {
+    audioManager.ambiance.volume = 0.05;
+  }
+  
+  if (type === 'hint') {
+    const sound = document.getElementById('hintSound');
+    sound.volume = 0.7;
+    sound.currentTime = 0;
+    sound.play();
+  } else if (type === 'warning') {
+    const sound = document.getElementById('warningSound');
+    sound.volume = 0.7;
+    sound.currentTime = 0;
+    sound.play();
+  }
+  
+  // ⚡ Restaurer le volume après 1 seconde
+  setTimeout(() => {
+    if (audioManager.ambiance && audioManager.isPlaying) {
+      audioManager.ambiance.volume = originalVolume;
+    }
+  }, 1000);
+}
+
+// ===== WARNING SOUND =====
+let warningAudio = null;
+
+function startWarningSound() {
+  if (warningAudio) return;
+  
+  // ⚡ Baisser le volume au lieu d'arrêter
+  if (audioManager.ambiance && audioManager.isPlaying) {
+    audioManager.ambiance.volume = 0.1; // Volume très bas
+    console.log('🔉 Volume musique baissé à 0.1');
+  }
+  
+  document.getElementById('warningOverlay').style.display = 'block';
+  
+  warningAudio = document.getElementById('warningSound');
+  warningAudio.volume = 0.6;
+  warningAudio.loop = true;
+  warningAudio.play();
+  
+  console.log('🔊 Warning sound démarré (boucle)');
+}
+
+function stopWarningSound() {
+  if (warningAudio) {
+    warningAudio.pause();
+    warningAudio.currentTime = 0;
+    warningAudio = null;
+    document.getElementById('warningOverlay').style.display = 'none';
+    
+    // ⚡ Restaurer le volume normal
+    if (audioManager.ambiance && audioManager.isPlaying) {
+      audioManager.ambiance.volume = 0.3;
+      console.log('🔊 Volume musique restauré à 0.3');
+    }
+    
+    console.log('🔇 Warning sound arrêté');
+  }
+}
+
+function playIntroVideo(lang) {
+  console.log('🎬 Lancement vidéo intro, langue:', lang);
+  
+  audioManager.pause();
+  
+  const videoFiles = {
+    'fr': 'professor_fr.mp4',
+    'en': 'professor_eng.mp4',
+    'ar': 'professor_ar.mp4',
+    'es': 'professor_esp.mp4'
+  };
+  
+  const videoSrc = videoFiles[lang] || videoFiles['fr'];
+  console.log('📹 Fichier vidéo:', videoSrc);
+  
+  const videoPlayer = document.getElementById('videoPlayer');
+  
+  // ⚡ ÉTAPE 1: Nettoyer complètement
+  videoPlayer.pause();
+  videoPlayer.removeAttribute('src');
+  videoPlayer.load();
+  
+  // ⚡ ÉTAPE 2: Configuration optimale pour HDMI
+  videoPlayer.preload = 'auto';
+  videoPlayer.setAttribute('playsinline', '');
+  videoPlayer.setAttribute('webkit-playsinline', '');
+  videoPlayer.setAttribute('x5-playsinline', '');
+  videoPlayer.playsInline = true;
+  
+  // ⚡ ÉTAPE 4: Forcer le rendu logiciel si possible
+  videoPlayer.style.imageRendering = 'auto';
+  
+  // Configuration volume
+  videoPlayer.volume = gameState.isPreview ? 0 : 0.8;
+  videoPlayer.muted = gameState.isPreview;
+  
+  // Style
+  videoPlayer.style.display = 'block';
+  videoPlayer.style.position = 'fixed';
+  videoPlayer.style.top = '0';
+  videoPlayer.style.left = '0';
+  videoPlayer.style.width = '100%';
+  videoPlayer.style.height = '100%';
+  videoPlayer.style.zIndex = '10000';
+  videoPlayer.style.objectFit = 'contain';
+  videoPlayer.style.background = '#000';
+  
+  // ⚡ ÉTAPE 5: Variables de contrôle
+  let hasStartedPlaying = false;
+  let playAttempts = 0;
+  const MAX_PLAY_ATTEMPTS = 3;
+  
+  // ⚡ ÉTAPE 6: Gestion du buffering (CRITIQUE)
+  videoPlayer.onwaiting = function() {
+    console.log('⏳ Buffering...');
+    // Ne pas interrompre, laisser le navigateur gérer
+  };
+  
+  videoPlayer.onstalled = function() {
+    console.log('⚠️ Stalled - tentative de reprise...');
+    // Petit délai puis reprendre
+    setTimeout(() => {
+      if (videoPlayer.paused && hasStartedPlaying) {
+        console.log('🔄 Reprise de la lecture...');
+        videoPlayer.play().catch(err => console.log('Erreur reprise:', err));
+      }
+    }, 500);
+  };
+  
+  // ⚡ ÉTAPE 7: Détection erreurs réseau
+  videoPlayer.onerror = function(e) {
+    console.error('❌ Erreur vidéo:', e);
+    console.error('Error code:', videoPlayer.error ? videoPlayer.error.code : 'unknown');
+    console.error('Error message:', videoPlayer.error ? videoPlayer.error.message : 'unknown');
+    
+    // Tentative de rechargement
+    if (playAttempts < MAX_PLAY_ATTEMPTS) {
+      playAttempts++;
+      console.log('🔄 Tentative', playAttempts, '/', MAX_PLAY_ATTEMPTS);
+      setTimeout(() => {
+        videoPlayer.load();
+        videoPlayer.play();
+      }, 1000);
+    } else {
+      alert('❌ Erreur lecture vidéo. Vérifiez la connexion HDMI et rafraîchissez la page.');
+    }
+  };
+  
+  // ⚡ ÉTAPE 8: Progression du chargement
+  videoPlayer.onprogress = function() {
+    if (videoPlayer.buffered.length > 0) {
+      const bufferedEnd = videoPlayer.buffered.end(videoPlayer.buffered.length - 1);
+      const duration = videoPlayer.duration;
+      
+      if (duration > 0) {
+        const percent = Math.round((bufferedEnd / duration) * 100);
+        console.log('📥 Chargement:', percent + '%');
+      }
+    }
+  };
+  
+  // ⚡ ÉTAPE 9: Attendre chargement suffisant
+  videoPlayer.oncanplay = function() {
+    console.log('✅ canplay - vidéo prête');
+    
+    if (hasStartedPlaying) return;
+    
+    // Vérifier qu'on a au moins 5 secondes de buffer
+    if (videoPlayer.buffered.length > 0) {
+      const bufferedEnd = videoPlayer.buffered.end(0);
+      console.log('📦 Buffer disponible:', Math.round(bufferedEnd), 'secondes');
+      
+      if (bufferedEnd >= 5) {
+        attemptPlay();
+      }
+    }
+  };
+  
+  // ⚡ ÉTAPE 10: Sécurité supplémentaire
+  videoPlayer.oncanplaythrough = function() {
+    console.log('✅ canplaythrough - buffer complet');
+    
+    if (!hasStartedPlaying) {
+      attemptPlay();
+    }
+  };
+  
+  // ⚡ FONCTION DE LECTURE
+  function attemptPlay() {
+    if (hasStartedPlaying) return;
+    hasStartedPlaying = true;
+    
+    console.log('🚀 Tentative de lecture...');
+    
+    const playPromise = videoPlayer.play();
+    
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          console.log('✅ Lecture démarrée avec succès');
+          playAttempts = 0; // Reset counter
+          
+          // Démarrer l'interface de jeu
+          setTimeout(() => {
+            startGameFromWelcome();
+          }, 100);
+          
+          // ⚡ SURVEILLANCE CONTINUE pendant la lecture
+          const watchdog = setInterval(() => {
+            if (videoPlayer.paused && !videoPlayer.ended) {
+              console.log('⚠️ Vidéo en pause inattendue - reprise...');
+              videoPlayer.play().catch(err => {
+                console.log('Erreur reprise watchdog:', err);
+                clearInterval(watchdog);
+              });
+            }
+            
+            // Arrêter la surveillance si vidéo terminée
+            if (videoPlayer.ended || videoPlayer.style.display === 'none') {
+              clearInterval(watchdog);
+            }
+          }, 1000);
+        })
+        .catch(err => {
+          console.error('❌ Échec play():', err);
+          hasStartedPlaying = false;
+          
+          // Si autoplay bloqué, essayer en muet
+          if (err.name === 'NotAllowedError') {
+            console.log('🔇 Tentative en mode muet...');
+            videoPlayer.muted = true;
+            videoPlayer.play()
+              .then(() => console.log('✅ Lecture muette réussie'))
+              .catch(e => console.error('❌ Échec lecture muette:', e));
+          }
+        });
+    }
+  }
+  
+  // ⚡ ÉTAPE 11: Fin de vidéo
+videoPlayer.onended = function() {
+  console.log('✅ Vidéo terminée');
+  videoPlayer.style.display = 'none';
+  videoPlayer.removeAttribute('src');
+  videoPlayer.load();
+
+  // ✅ Réafficher les effets visuels APRÈS la vidéo
+  toggleVisualEffects(true);
+
+  const timerContainer = document.getElementById('timerContainer');
+  const hintsContainer = document.getElementById('hintsContainer');
+  timerContainer.style.display = 'block';
+  timerContainer.classList.add('visible');
+  hintsContainer.style.display = 'flex';
+
+  audioManager.resume();
+  messageChannel.postMessage({ type: 'video-ended' });
+  console.log('📨 Commande envoyée au GM : démarrer le timer');
+};
+  
+  // ✅ MASQUER les effets visuels AVANT la vidéo
+toggleVisualEffects(false);
+
+  // ⚡ ÉTAPE 12: Définir source et charger
+  videoPlayer.src = videoSrc;
+  videoPlayer.load();
+  
+  console.log('📹 Chargement de la vidéo...');
+}
+    // ===== LECTURE VIDÉO =====
+    function playVideo(videoData) {
+      if (!videoData) return;
+      
+      const videoPlayer = document.getElementById('videoPlayer');
+      const timerContainer = document.getElementById('timerContainer');
+      const hintsContainer = document.getElementById('hintsContainer');
+      
+      timerContainer.style.display = 'none';
+      hintsContainer.style.display = 'none';
+      
+      videoPlayer.src = videoData;
+      videoPlayer.style.display = 'block';
+      videoPlayer.play();
+      
+      videoPlayer.onended = () => {
+        videoPlayer.style.display = 'none';
+        videoPlayer.src = '';
+        
+        if (gameState.status === 'playing') {
+          timerContainer.style.display = 'block';
+          hintsContainer.style.display = 'flex';
+        }
+      };
+      
+      console.log('🎬 Vidéo en lecture');
+    }
+
+    // ===== LECTURE AUDIO =====
+    function playAudio(audioData) {
+      if (!audioData) return;
+      
+      const audio = new Audio(audioData);
+      audio.volume = 0.5;
+      audio.play();
+      
+      console.log('🔊 Audio en lecture');
+    }
+
+// ===== PLUIE DE DOLLARS =====
+function startMoneyRain() {
+  const container = document.getElementById('moneyRain');
+  container.innerHTML = '';
+  
+  // ⚡ Mets ici les noms de tes fichiers images
+  const billImages = [
+    'bill1.png',
+    'bill2.png',
+    'bill3.png',
+    'bill4.png',
+    'bill5.png',
+    // Ajoute autant d'images que tu veux
+  ];
+  
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const bill = document.createElement('div');
+      bill.className = 'dollar-bill';
+      
+      // Choisir une image aléatoire
+      const randomImage = billImages[Math.floor(Math.random() * billImages.length)];
+      bill.style.backgroundImage = `url('${randomImage}')`;
+      
+      bill.style.left = Math.random() * 100 + '%';
+      bill.style.animationDuration = (Math.random() * 3 + 3) + 's';
+      bill.style.animationDelay = Math.random() * 0.5 + 's';
+      
+      container.appendChild(bill);
+      
+      setTimeout(() => bill.remove(), 8000);
+    }, i * 100);
+  }
+}
+
+// ===== TRADUCTIONS VICTOIRE =====
+const victoryTranslations = {
+  fr: {
+    message1: "Mission accomplie.",
+    message2: "Vous avez réussi à vous évader à temps. Le Professeur est fier de vous.",
+    time: "Temps",
+    hints: "Indices"
+  },
+  en: {
+    message1: "Mission accomplished.",
+    message2: "You managed to escape in time. The Professor is proud of you.",
+    time: "Time",
+    hints: "Hints"
+  },
+  ar: {
+    message1: "تمت المهمة بنجاح.",
+    message2: ".نجحتم في الهروب في الوقت المناسب, البروفيسور فخور بكم.",
+    time: "الوقت",
+    hints: "المؤشرات"
+  },
+  es: {
+    message1: "Misión cumplida. Habéis logrado escapar a tiempo.",
+    message2: "El Profesor está orgulloso de vosotros.",
+    time: "Tiempo",
+    hints: "Pistas"
+  }
+};
+
+// ===== FIN DE JEU =====
+function finishGame(isVictory, hintsCount) {
+  stopTimer();
+  stopWarningSound();
+  gameState.status = isVictory ? 'victory' : 'gameover';
+  
+  // ⚡ Récupérer la langue actuelle
+  const currentLang = localStorage.getItem('phobia_game_language') || 'fr';
+  
+  const endScreen = document.getElementById('endScreen');
+  const endMessage = document.getElementById('endMessage');
+  const stats = document.getElementById('stats');
+  
+  endMessage.className = isVictory ? 'victory' : 'gameover';
+  
+// ⚡ AFFICHER LE MESSAGE SELON LA LANGUE
+// ⚡ AFFICHER LE MESSAGE SELON LA LANGUE
+if (isVictory) {
+  const trans = victoryTranslations[currentLang];
+  endMessage.innerHTML = `
+    <div style="margin-bottom: 20px;">${trans.message1}</div>
+    <div>${trans.message2}</div>
+  `;
+  startMoneyRain();
+} else {
+  endMessage.textContent = 'GAME OVER';
+}
+  
+  // ⚡ AFFICHER STATS SELON LA LANGUE
+  if (isVictory) {
+    const timeUsed = 3600 - gameState.timer;
+    const trans = victoryTranslations[currentLang];
+    stats.innerHTML = 
+      '<div>' + trans.time + ': ' + formatTime(timeUsed) + '</div>' +
+      '<div>' + trans.hints + ': ' + (hintsCount || 0) + '</div>';
+  } else {
+    stats.innerHTML = '<div></div>';
+  }
+      
+      document.getElementById('timerContainer').style.display = 'none';
+endScreen.style.display = 'flex';
+
+if (!isVictory) {
+  // GAME OVER : garder le warning rouge
+  document.getElementById('warningOverlay').style.display = 'block';
+  document.getElementById('victoryOverlay').style.display = 'none';
+  document.getElementById('glitchOverlay').style.display = 'block';
+  document.getElementById('victorySmokeOverlay').style.display = 'none';
+} else {
+  // VICTORY : masquer rouge, afficher vert avec overlay
+  document.getElementById('warningOverlay').style.display = 'none';
+  document.getElementById('victoryOverlay').style.display = 'block';
+  document.getElementById('glitchOverlay').style.display = 'none';
+  document.getElementById('victorySmokeOverlay').style.display = 'block';
+}     
+      console.log(isVictory ? '🏆 Victoire' : '💀 Game Over');
+    }
+
+// ===== RESET =====
+function resetGame() {
+  stopTimer();
+  gameState.timer = 3600;
+  gameState.hints.clear();
+  gameState.status = 'welcome';
+  
+  document.getElementById('endScreen').style.display = 'none';
+  document.getElementById('gameInterface').style.display = 'none';
+  document.getElementById('timerContainer').classList.remove('visible');
+  document.getElementById('warningOverlay').style.display = 'none';
+  document.getElementById('timerContainer').style.display = 'block';
+  
+  // ⚡ NOUVEAU : Masquer fumée verte et overlay victoire
+  document.getElementById('victoryOverlay').style.display = 'none';
+  document.getElementById('victorySmokeOverlay').style.display = 'none';
+  
+  // ⚡ NOUVEAU : Vider la pluie de dollars
+  const moneyRain = document.getElementById('moneyRain');
+  if (moneyRain) {
+    moneyRain.innerHTML = '';
+  }
+  
+  const welcomeScreen = document.getElementById('welcomeScreen');
+  welcomeScreen.style.display = 'flex';
+  welcomeScreen.classList.remove('hidden');
+  
+  updateTimerDisplay();
+  renderHints();
+  
+  console.log('🔄 Reset complet');
+}
+
+    // ===== ANIMATION BRUIT STATIQUE =====
+    function startNoiseAnimation() {
+      const canvas = document.getElementById('noiseCanvas');
+      if (!canvas) return;
+      
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+      
+      function drawNoise() {
+        const imageData = ctx.createImageData(canvas.width, canvas.height);
+        for (let i = 0; i < imageData.data.length; i += 4) {
+          const noise = Math.random() * 255;
+          imageData.data[i] = noise;
+          imageData.data[i + 1] = noise;
+          imageData.data[i + 2] = noise;
+          imageData.data[i + 3] = 255;
+        }
+        ctx.putImageData(imageData, 0, 0);
+        requestAnimationFrame(drawNoise);
+      }
+      
+      drawNoise();
+    }
+
+// ===== DÉMARRAGE MANUEL DE LA MUSIQUE =====
+function startMusicManually() {
+  console.log('🎵 Démarrage manuel de la musique');
+  
+  // Démarrer la musique
+  audioManager.init();
+  audioManager.play();
+  
+  // Masquer le bouton définitivement
+  const btn = document.getElementById('startMusicBtn');
+  if (btn) {
+    btn.style.display = 'none';
+    console.log('✅ Bouton masqué - Musique lancée');
+  }
+}
+
+ // ===== INITIALISATION =====
+function init() {
+  console.log('🎮 Écran joueur prêt' + (gameState.isPreview ? ' (Preview)' : ''));
+  
+  updateTimerDisplay();
+
+// ⚡ NE PAS démarrer automatiquement - Attendre le clic sur le bouton
+if (gameState.isPreview) {
+  // En mode preview, masquer le bouton musique
+  const btn = document.getElementById('startMusicBtn');
+  if (btn) btn.style.display = 'none';
+  console.log('🔇 Mode Preview - Audio désactivé');
+}
+      
+      setInterval(checkLocalStorage, 500);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+
+    // Masque ou affiche les effets visuels
+function toggleVisualEffects(show) {
+  const glitchOverlay = document.getElementById('glitchOverlay');
+  const scanlines = document.querySelector('.scanlines');
+  const noiseCanvas = document.getElementById('noiseCanvas');
+  const rgbDistortion = document.querySelector('.rgb-distortion');
+  const logo = document.getElementById('escapeLogo');
+
+  if (show) {
+    glitchOverlay.style.display = 'block';
+    if (scanlines) scanlines.style.display = 'block';
+    if (noiseCanvas) noiseCanvas.style.display = 'block';
+    if (rgbDistortion) rgbDistortion.style.display = 'block';
+    if (logo) logo.style.display = 'block';
+  } else {
+    glitchOverlay.style.display = 'none';
+    if (scanlines) scanlines.style.display = 'none';
+    if (noiseCanvas) noiseCanvas.style.display = 'none';
+    if (rgbDistortion) rgbDistortion.style.display = 'none';
+    if (logo) logo.style.display = 'none';
+  }
+}
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Phobia Escape Room - La Casa De Papel</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(135deg, #000000 0%, #0e1411 100%);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 40px 20px;
+      font-family: 'Orbitron', sans-serif;
+      overflow-x: hidden;
+    }
+.logo-container { 
+  width: 340px;
+  height: 340px;
+  margin: 10px 0 0 0; /* ⚡ Presque plus d'espace */
+}
+.logo-img { 
+  width: 100%; 
+  height: 100%; 
+  object-fit: contain; 
+  filter: drop-shadow(0 0 30px #C8102E); /* ⚡ Ombre plus grande */
+}
+    .btn {
+      position: relative;
+      width: 280px;
+      padding: 20px 10px;
+      font-size: 1.0rem;
+      font-weight: bold;
+      font-family: 'Orbitron', sans-serif;
+      color: white;
+      background: transparent;
+      border: 4px solid #C8102E;
+      border-radius: 8px;
+      transition: all 0.4s ease;
+      overflow: hidden;
+      z-index: 1;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+      cursor: pointer;
+    }
+    .btn::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: #C8102E; z-index: -1;
+      transform: scaleX(0); transform-origin: right;
+      transition: transform 0.5s ease;
+    }
+    .btn:hover::before { transform: scaleX(1); transform-origin: left; }
+    .btn:hover { color: #000; text-shadow: none; }
+
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+  </style>
+</head>
+<body>
+
+  <div class="logo-container">
+    <img src="logolacasa.png" alt="Logo La Casa" class="logo-img" />
+  </div>
+
+<div style="margin-bottom: 15px; margin-top: -40px; text-align: center;">
+    <label style="font-size: 1.3rem; color: #C8102E; margin-bottom: 10px; display: block;">
+      Choisir la langue :
+    </label>
+    <select id="languageSelect" style="
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      font-family: 'Orbitron', sans-serif;
+      background: #000;
+      color: white;
+      border: 3px solid #C8102E;
+      border-radius: 8px;
+      cursor: pointer;
+      min-width: 200px;
+    ">
+      <option value="fr">🇫🇷 Français</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="ar">🇸🇦 العربية</option>
+      <option value="es">🇪🇸 Español</option>
+    </select>
+  </div>
+
+<div style="margin-bottom: 10px;">
+    <a href="javascript:void(0)" class="btn" id="launch-btn">Lancer le jeu</a>
+  </div>
+
+  <script>
+    document.getElementById('launch-btn').onclick = function() {
+      const selectedLang = document.getElementById('languageSelect').value;
+      
+      // Sauvegarder la langue
+      localStorage.setItem('phobia_game_language', selectedLang);
+      
+      // ⚡ NOUVEAU: Envoyer commande pour démarrer la musique
+      localStorage.setItem('phobia_music_command', JSON.stringify({
+        action: 'start',
+        timestamp: Date.now()
+      }));
+      
+      console.log('🌐 Langue sélectionnée:', selectedLang);
+      console.log('🎵 Commande musique envoyée');
+      console.log('🚀 Lancement du système...');
+      
+      const leftPos = window.screen.availWidth + 10;
+      
+      const playerWindow = window.open(
+        'player-lacasa.html',
+        'PhobiaPlayer',
+        'width=1920,height=1080,left=' + leftPos + ',top=0,fullscreen=yes'
+      );
+      
+      if (playerWindow) {
+        console.log('✅ Écran joueurs ouvert');
+        
+        setTimeout(function() {
+          window.location.href = 'game-master-lacasa.html';
+        }, 500);
+      } else {
+        alert('⚠️ Popups bloqués ! Autorisez les popups et réessayez.');
+      }
+    };
+
+  </script>
+
+</body>
+</html>
